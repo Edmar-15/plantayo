@@ -1,0 +1,136 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1b5e20">
+    <meta name="description" content="Plantayo - Grow with us">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{% url 'manifest' %}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <link rel="shortcut icon" type="image/png" href="{% static 'icons/favicon-32.png' %}">
+    
+    <!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" href="{% static 'icons/icon-192x192.png' %}">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Plantayo">
+    
+    <!-- Windows Meta Tags -->
+    <meta name="msapplication-TileImage" content="{% static 'icons/icon-144x144.png' %}">
+    <meta name="msapplication-TileColor" content="#1b5e20">
+    
+    <title>{% block title %}Plantayo{% endblock %}</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static "css/accountbase.css" %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="split-container">
+        <div class="left-side">
+            <div class="auth-card">
+                <div class="logo-container">
+                    <img src="{% static 'icons/icon-512x512.png' %}" alt="Plantayo Logo">
+                </div>
+
+                {% block auth_content %}
+                <h1 class="welcome-title">Welcome Back!</h1>
+                <p class="welcome-sub">Sign in to continue your journey with Plantayo</p>
+
+                <form method="POST" class="auth-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label>EMAIL ADDRESS</label>
+                        <div class="input-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" name="email" placeholder="you@example.com" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>PASSWORD</label>
+                        <div class="input-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" name="password" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+
+                {% if messages %}
+                <div class="alert-messages">
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags %}{{ message.tags }}{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="action-links">
+                    <a href="{% url 'forgot_password' %}"><i class="fas fa-key"></i> Forgot Password?</a>
+                    <a href="{% url 'register' %}"><i class="fas fa-user-plus"></i> Create Account</a>
+                </div>
+
+                <div class="register-callout">
+                    New to Plantayo?
+                    <a href="{% url 'register' %}">Create your account</a>
+                </div>
+                {% endblock %}
+            </div>
+        </div>
+
+        <div class="right-side">
+            <div class="hero-content">
+                <div class="hero-icon">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <h2>Grow Together with Plantayo</h2>
+                <p>Connect with fellow students, share your plant journey, and cultivate knowledge in our vibrant community.</p>
+                
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <i class="fas fa-users"></i>
+                        <span>Connect with planters and peers</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-leaf"></i>
+                        <span>Share your plant care experiences</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-microscope"></i>
+                        <span>Identify plant diseases with AI predictor</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-bell"></i>
+                        <span>Get real-time notifications and updates</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+
+    </div>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

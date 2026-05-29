@@ -1,0 +1,238 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Notice | Plantayo</title>
+    <link rel="shortcut icon" href="{% static "favicon.ico" %}" type="image/x-icon">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f6f8f6;
+            color: #333;
+            line-height: 1.6;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #1b5e20;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            margin-top: 30px;
+            margin-bottom: 10px;
+            color: #1b5e20;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        ul {
+            margin: 15px 0 20px 25px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            background: #e8f5e9;
+            border-left: 4px solid #1b5e20;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .actions {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+
+            background: #1b5e20;
+            color: white;
+
+            border: none;
+            border-radius: 10px;
+
+            font-weight: 600;
+            font-size: 15px;
+
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #228b4a;
+            transform: translateY(-2px);
+        }
+
+        .close-help {
+            display: none;
+
+            margin-top: 20px;
+
+            padding: 15px;
+
+            background: #fff3cd;
+            color: #856404;
+
+            border-radius: 10px;
+
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .last-updated {
+            margin-top: 25px;
+            color: #777;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+
+            body {
+                padding: 20px 15px;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Privacy Notice</h1>
+
+        <p>
+            Plantayo collects only the information necessary to provide and improve
+            the service.
+        </p>
+
+        <h2>Information We Collect</h2>
+
+        <ul>
+            <li>
+                <strong>Username</strong> – displayed publicly on posts and community content.
+            </li>
+
+            <li>
+                <strong>Email Address</strong> – used for account authentication,
+                login, and OTP verification.
+            </li>
+
+            <li>
+                <strong>Optional Profile Information</strong> – such as bio,
+                phone number, and address. These fields may be left blank.
+            </li>
+        </ul>
+
+        <h2>Data Protection</h2>
+
+        <div class="highlight">
+            Passwords and one-time passwords (OTPs) are stored using secure hashing
+            methods and are never stored in plain text.
+        </div>
+
+        <p>
+            Optional personal information, such as phone numbers and addresses,
+            may be encrypted while stored whenever encryption services are
+            available. Access to all stored information is restricted through
+            application and database security controls.
+        </p>
+
+        <h2>How We Use Your Data</h2>
+
+        <ul>
+            <li>Provide account access and authentication.</li>
+            <li>Deliver plant management and community features.</li>
+            <li>Improve application performance and security.</li>
+            <li>Send account-related notifications when necessary.</li>
+        </ul>
+
+        <h2>Data Sharing</h2>
+
+        <p>
+            Plantayo does not sell, rent, or share your personal information with
+            third parties for marketing purposes.
+        </p>
+
+        <h2>Your Rights</h2>
+
+        <p>
+            You may update or remove optional profile information at any time.
+            You may also delete your account through your profile settings,
+            subject to applicable system requirements.
+        </p>
+
+        <div class="actions">
+            <button type="button" class="btn" onclick="returnToRegistration()">
+                Return to Registration
+            </button>
+        </div>
+
+        <div id="close-help" class="close-help">
+            Your browser prevented this tab from being closed automatically.
+            <br><br>
+            Please close this tab manually and continue with your registration form.
+        </div>
+
+        <div class="last-updated">
+            Last updated: May 2026
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function returnToRegistration() {
+
+    // Try to close the current tab
+    window.close();
+
+    // If browser blocks the close request,
+    // show a helpful message after a short delay.
+    setTimeout(function () {
+        document.getElementById('close-help').style.display = 'block';
+    }, 300);
+
+}
+</script>
+
+</body>
+</html>

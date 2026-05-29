@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/plants.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+    <div class="topbar-left">
+        <h1>🌱 Plant Catalog</h1>
+        <p>Browse plants and add them to your garden</p>
+    </div>
+</div>
+
+<div class="plants-list" id="plants-list">
+
+    {% for plant in plants %}
+    <div class="card plant-card" data-plant-id="{{ plant.id }}">
+        <div class="plant-header">
+            <div class="plant-title">
+                <h3>{{ plant.name }}</h3>
+                {% if plant.scientific_name %}
+                    <span class="scientific-name">{{ plant.scientific_name }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="plant-body">
+            {% if plant.image %}
+                <img src="{{ plant.image.url }}" class="plant-image">
+            {% else %}
+                <div class="plant-image placeholder">
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+            {% endif %}
+
+            <p class="plant-description">{{ plant.description|truncatewords:30 }}</p>
+
+            <div class="plant-meta">
+                <span><i class="fa-solid fa-droplet"></i> {{ plant.watering_frequency_days }} days</span>
+                <span><i class="fa-solid fa-sun"></i> {{ plant.get_sunlight_requirement_display }}</span>
+                <span><i class="fa-solid fa-temperature-high"></i> {{ plant.min_temperature }}° - {{ plant.max_temperature }}°</span>
+                <span><i class="fa-solid fa-calendar-days"></i> {{ plant.days_to_maturity }} days</span>
+            </div>
+        </div>
+
+        <div class="plant-footer">
+            {% if plant.id in user_plant_ids %}
+                <div class="badge">Already in your garden</div>
+                <button class="add-btn disabled" disabled>Added</button>
+            {% else %}
+                <button class="add-btn add-to-garden-btn" data-plant-id="{{ plant.id }}">
+                    + Add to Garden
+                </button>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="card empty-state">
+        <h3>No plants available 🌱</h3>
+        <p>Check back later for new plants.</p>
+    </div>
+    {% endfor %}
+
+</div>
+
+<div id="toast-container"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie('csrftoken');
+
+function showToast(message, type = 'info', duration = 3000) {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        document.body.appendChild(container);
+    }
+    
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    const icons = {
+        success: 'fa-check-circle',
+        error: 'fa-exclamation-circle',
+        warning: 'fa-exclamation-triangle',
+        info: 'fa-info-circle'
+    };
+    
+    toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info}"></i>
+        <span>${message}</span>
+    `;
+    
+    container.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+async function addPlantToGarden(plantId, button) {
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Adding...';
+    button.disabled = true;
+    
+    try {
+        const response = await fetch(`/plants/ajax/add-plant/${plantId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json',
+            },
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast(result.message, 'success');
+            button.innerHTML = '✓ Added';
+            button.classList.add('disabled');
+            button.disabled = true;
+            
+            const footer = button.closest('.plant-footer');
+            const badge = footer.querySelector('.badge');
+            if (!badge) {
+                const newBadge = document.createElement('div');
+                newBadge.className = 'badge';
+                newBadge.textContent = 'Already in your garden';
+                footer.insertBefore(newBadge, button);
+            }
+        } else {
+            showToast(result.message || 'Error adding plant', 'error');
+            button.innerHTML = originalText;
+            button.disabled = false;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('Network error. Please try again.', 'error');
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.add-to-garden-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const plantId = btn.getAttribute('data-plant-id');
+            if (plantId) addPlantToGarden(plantId, btn);
+        });
+    });
+});
+</script>
+{% endblock %}

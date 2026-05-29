@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Plantayo - Predictor{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/predictor.css' %}">{% endblock %}
+{% block content %}
+        <div class="topbar">
+            <div>
+                <h1>Disease Predictor</h1>
+                <p>Upload a plant leaf image to analyze possible diseases.</p>
+            </div>
+            <div class="stats-badge">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>{{ total_predictions }} predictions made</span>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                {% if 'predictor_app' in message.extra_tags %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        <div class="predictor-grid">
+
+            <div class="predict-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-camera"></i>
+                    <h2>Make Prediction</h2>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" class="predict-form" id="predictionForm">
+                    {% csrf_token %}
+                    
+                    <div class="upload-box" id="uploadBox">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <p>Click or drag to upload</p>
+                        <small>Supports JPG, PNG (Max 10MB)</small>
+                        <input type="file" name="plant_image" id="id_plant_image" accept="image/*" style="margin-top: 10px;" required>
+                    </div>
+
+                    <button type="submit" class="predict-btn">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Predict Disease
+                    </button>
+                </form>
+
+                {% if prediction %}
+                    {% if prediction.success %}
+                        <div class="prediction-result">
+                            <div class="result-header">
+                                <i class="fa-solid fa-microchip"></i>
+                                <h3>Prediction Results</h3>
+                                <small>({{ prediction.processing_time|floatformat:2 }}s)</small>
+                            </div>
+
+                            <div class="main-prediction">
+                                <div class="disease-info">
+                                    <strong>Detected Disease:</strong>
+                                    <span class="disease-name">{{ prediction.disease_name }}</span>
+                                </div>
+                                <div class="confidence-info">
+                                    <strong>Confidence:</strong>
+                                    <div class="confidence-bar">
+                                        <div class="confidence-fill" style="width: {{ prediction.confidence }}%"></div>
+                                    </div>
+                                    <span>{{ prediction.confidence|floatformat:1 }}%</span>
+                                </div>
+                            </div>
+
+                            <div class="top-predictions">
+                                <h4>Top Predictions:</h4>
+                                {% for pred in prediction.all_predictions %}
+                                <div class="prediction-item">
+                                    <span class="pred-name">{{ forloop.counter }}. {{ pred.disease }}</span>
+                                    <div class="pred-bar">
+                                        <div class="pred-fill" style="width: {{ pred.confidence }}%"></div>
+                                    </div>
+                                    <span>{{ pred.confidence }}%</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="recommendation">
+                                <i class="fa-solid fa-leaf"></i>
+                                <div>
+                                    <strong>Recommended Action:</strong>
+                                    <p>{{ prediction.recommendation }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="error-message">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <p>Error: {{ prediction.error }}</p>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <div class="history-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <h2>Prediction History</h2>
+                </div>
+
+                <div class="history-list">
+                    {% for item in history %}
+                    <div class="history-item">
+                        <div class="history-info">
+                            <div class="history-image">
+                                {% if item.image %}
+                                    <img src="{{ item.image.url }}" alt="Plant">
+                                {% else %}
+                                    <i class="fa-solid fa-leaf"></i>
+                                {% endif %}
+                            </div>
+                            <div class="history-details">
+                                <h3>{{ item.disease_name }}</h3>
+                                <div class="history-meta">
+                                    <span class="confidence-badge">{{ item.confidence|floatformat:1 }}%</span>
+                                    <span class="date">{{ item.created_at|timesince }} ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-history">
+                        <i class="fa-solid fa-history"></i>
+                        <p>No predictions yet</p>
+                        <small>Upload an image to get started!</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        document.getElementById('id_plant_image').addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const uploadBox = document.getElementById('uploadBox');
+                const fileName = this.files[0].name;
+                uploadBox.innerHTML = `
+                    <i class="fa-solid fa-check-circle" style="color: #4caf50; font-size: 2rem;"></i>
+                    <p style="font-weight: 600;">${fileName}</p>
+                    <small>Click to change file</small>
+                    <input type="file" name="plant_image" id="id_plant_image" accept="image/*" style="margin-top: 10px;">
+                `;
+                
+                const newFileInput = document.getElementById('id_plant_image');
+                if (newFileInput) {
+                    newFileInput.files = this.files;
+                    newFileInput.addEventListener('change', arguments.callee);
+                }
+            }
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,654 @@
+/* =========================
+   TOPBAR
+========================= */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    margin-bottom: 30px;
+}
+
+.topbar h1 {
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.topbar p {
+    color: #666;
+    font-size: 15px;
+}
+
+/* =========================
+   STATS BADGE
+========================= */
+
+.stats-badge {
+    background: white;
+    padding: 14px 18px;
+    border-radius: 14px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+
+    font-weight: 600;
+    color: #228b4a;
+}
+
+.stats-badge i {
+    font-size: 18px;
+}
+
+/* =========================
+   ALERTS
+========================= */
+
+.alert {
+    padding: 16px 18px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: #dff5e3;
+    color: #1b5e20;
+    border: 1px solid #b8e0bf;
+}
+
+.alert-error,
+.alert-danger {
+    background: #ffe3e3;
+    color: #c62828;
+    border: 1px solid #ffc4c4;
+}
+
+.alert-warning {
+    background: #fff7db;
+    color: #996c00;
+}
+
+/* =========================
+   GRID
+========================= */
+
+.predictor-grid {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 25px;
+}
+
+/* =========================
+   CARDS
+========================= */
+
+.predict-card,
+.history-card {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+
+    box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+}
+
+/* =========================
+   CARD HEADER
+========================= */
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-bottom: 25px;
+}
+
+.card-header i {
+    font-size: 22px;
+    color: #1b5e20;
+}
+
+.card-header h2 {
+    font-size: 24px;
+}
+
+/* =========================
+   UPLOAD BOX
+========================= */
+
+.upload-box {
+    border: 2px dashed #b7d8b8;
+    border-radius: 18px;
+
+    padding: 55px 20px;
+
+    text-align: center;
+
+    cursor: pointer;
+
+    position: relative;
+    overflow: hidden;
+
+    transition: 0.2s ease;
+}
+
+.upload-box:hover {
+    background: #f7fff7;
+    border-color: #1b5e20;
+}
+
+.upload-box i {
+    font-size: 52px;
+    color: #228b4a;
+    margin-bottom: 15px;
+}
+
+.upload-box p {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.upload-box small {
+    color: #777;
+    font-size: 13px;
+}
+
+/* File Input */
+
+.upload-box input[type="file"] {
+    margin-top: 18px;
+    font-size: 14px;
+}
+
+/* =========================
+   PREDICT BUTTON
+========================= */
+
+.predict-btn {
+    width: 100%;
+    margin-top: 22px;
+
+    border: none;
+    background: #1b5e20;
+    color: white;
+
+    padding: 16px;
+    border-radius: 14px;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    transition: 0.2s ease;
+}
+
+.predict-btn:hover {
+    background: #228b4a;
+    transform: translateY(-1px);
+}
+
+/* =========================
+   PREDICTION RESULT
+========================= */
+
+.prediction-result {
+    margin-top: 30px;
+
+    background: #f8fbf8;
+    border: 1px solid #dcefdc;
+
+    border-radius: 18px;
+    padding: 22px;
+}
+
+/* Result Header */
+
+.result-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-bottom: 20px;
+}
+
+.result-header i {
+    color: #1b5e20;
+    font-size: 20px;
+}
+
+.result-header h3 {
+    font-size: 20px;
+}
+
+.result-header small {
+    color: #777;
+}
+
+/* Main Prediction */
+
+.main-prediction {
+    margin-bottom: 25px;
+}
+
+.disease-info {
+    margin-bottom: 18px;
+}
+
+.disease-name {
+    display: block;
+    margin-top: 8px;
+
+    font-size: 24px;
+    font-weight: bold;
+
+    color: #1b5e20;
+}
+
+/* Confidence */
+
+.confidence-info strong {
+    display: block;
+    margin-bottom: 10px;
+}
+
+.confidence-bar {
+    width: 100%;
+    height: 12px;
+
+    background: #e0e0e0;
+    border-radius: 999px;
+
+    overflow: hidden;
+
+    margin-bottom: 8px;
+}
+
+.confidence-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1b5e20, #228b4a);
+}
+
+/* =========================
+   TOP PREDICTIONS
+========================= */
+
+.top-predictions h4 {
+    margin-bottom: 15px;
+}
+
+.prediction-item {
+    margin-bottom: 14px;
+}
+
+.pred-name {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.pred-bar {
+    width: 100%;
+    height: 10px;
+
+    background: #e0e0e0;
+    border-radius: 999px;
+
+    overflow: hidden;
+
+    margin-bottom: 5px;
+}
+
+.pred-fill {
+    height: 100%;
+    background: #66bb6a;
+}
+
+/* =========================
+   RECOMMENDATION
+========================= */
+
+.recommendation {
+    margin-top: 25px;
+
+    display: flex;
+    gap: 15px;
+
+    background: #eef8ef;
+    border-radius: 14px;
+
+    padding: 18px;
+}
+
+.recommendation i {
+    font-size: 24px;
+    color: #1b5e20;
+}
+
+.recommendation p {
+    margin-top: 6px;
+    line-height: 1.6;
+    color: #555;
+}
+
+/* =========================
+   ERROR MESSAGE
+========================= */
+
+.error-message {
+    margin-top: 25px;
+
+    background: #ffe9e9;
+    border: 1px solid #ffcaca;
+
+    color: #c62828;
+
+    padding: 18px;
+    border-radius: 14px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* =========================
+   HISTORY
+========================= */
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.history-item {
+    background: #f8f8f8;
+
+    border-radius: 14px;
+
+    padding: 14px;
+
+    transition: 0.2s ease;
+}
+
+.history-item:hover {
+    transform: translateY(-2px);
+    background: #f2f2f2;
+}
+
+/* History Layout */
+
+.history-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.history-image {
+    width: 60px;
+    height: 60px;
+
+    border-radius: 12px;
+
+    overflow: hidden;
+
+    background: #edf7ee;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+}
+
+.history-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.history-image i {
+    color: #1b5e20;
+    font-size: 24px;
+}
+
+/* History Details */
+
+.history-details h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.history-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.confidence-badge {
+    background: #dff5e3;
+    color: #1b5e20;
+
+    padding: 4px 10px;
+    border-radius: 999px;
+
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.date {
+    font-size: 12px;
+    color: #777;
+}
+
+/* =========================
+   EMPTY HISTORY
+========================= */
+
+.empty-history {
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.empty-history i {
+    font-size: 55px;
+    color: #bdbdbd;
+    margin-bottom: 15px;
+}
+
+.empty-history p {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.empty-history small {
+    color: #777;
+}
+
+/* =========================
+   RESPONSIVE - MOBILE ARRANGEMENT
+   Predictor First → Prediction Output Middle → History Last
+========================= */
+
+@media (max-width: 768px) {
+
+    .layout {
+        flex-direction: column;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .topbar h1 {
+        font-size: 28px;
+    }
+
+    .stats-badge {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Mobile Grid - Custom Order */
+    .predictor-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    /* Predictor card (Upload form) - First */
+    .predict-card {
+        order: 1;
+    }
+
+    /* Prediction results container - Middle */
+    /* This will appear right after the form inside the predict-card */
+    .prediction-result,
+    .error-message {
+        order: 2;
+        margin-top: 25px;
+    }
+
+    /* History card - Last */
+    .history-card {
+        order: 3;
+    }
+
+    /* Ensure prediction results are visible and well-spaced */
+    .prediction-result {
+        margin-top: 25px;
+        padding: 18px;
+    }
+
+    /* Make disease name more readable on mobile */
+    .disease-name {
+        font-size: 20px;
+        word-break: break-word;
+    }
+
+    /* Adjust recommendation spacing */
+    .recommendation {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .recommendation i {
+        font-size: 20px;
+    }
+
+    /* History items more compact on mobile */
+    .history-item {
+        padding: 12px;
+    }
+
+    .history-image {
+        width: 50px;
+        height: 50px;
+    }
+
+    .history-details h3 {
+        font-size: 14px;
+    }
+
+    /* Top predictions spacing */
+    .top-predictions {
+        margin-top: 20px;
+    }
+
+    .prediction-item {
+        margin-bottom: 12px;
+    }
+
+    /* Upload box adjustments */
+    .upload-box {
+        padding: 40px 15px;
+    }
+
+    .upload-box i {
+        font-size: 42px;
+    }
+
+    .upload-box p {
+        font-size: 15px;
+    }
+
+    /* Button adjustments */
+    .predict-btn {
+        padding: 14px;
+        font-size: 14px;
+    }
+
+    /* Card header adjustments */
+    .card-header h2 {
+        font-size: 20px;
+    }
+
+    .card-header i {
+        font-size: 18px;
+    }
+}
+
+/* For very small phones (max 480px) */
+@media (max-width: 480px) {
+    .main-content {
+        padding: 15px;
+    }
+
+    .predict-card,
+    .history-card {
+        padding: 18px;
+    }
+
+    .disease-name {
+        font-size: 18px;
+    }
+
+    .confidence-info strong,
+    .disease-info strong {
+        font-size: 14px;
+    }
+
+    .result-header h3 {
+        font-size: 18px;
+    }
+
+    .top-predictions h4 {
+        font-size: 16px;
+    }
+
+    .recommendation p {
+        font-size: 14px;
+    }
+
+    .history-meta {
+        gap: 8px;
+    }
+
+    .confidence-badge {
+        font-size: 11px;
+        padding: 3px 8px;
+    }
+
+    .date {
+        font-size: 11px;
+    }
+}

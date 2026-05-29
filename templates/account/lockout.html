@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Locked | Plantayo</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: #f6f8f6;
+            padding: 20px;
+        }
+
+        .lock-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+
+            max-width: 500px;
+            width: 100%;
+
+            text-align: center;
+
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        .lock-icon {
+            font-size: 70px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .notice {
+            background: #fff3cd;
+            color: #856404;
+
+            padding: 12px;
+            border-radius: 10px;
+
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        .actions {
+            margin-top: 25px;
+
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+
+            padding: 12px 20px;
+
+            border-radius: 10px;
+            text-decoration: none;
+
+            font-weight: 600;
+
+            transition: 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #1b5e20;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #228b4a;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #dfe3e6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="lock-card">
+
+        <div class="lock-icon">!</div>
+
+        <h1>Account Temporarily Locked</h1>
+
+        <p>
+            Too many failed login attempts were detected for this account.
+        </p>
+
+        <div class="notice">
+            Your account has been locked for <strong>1 hour</strong> for security reasons.
+        </div>
+
+        <p>
+            Please wait until the lock period expires before attempting to log in again.
+        </p>
+
+        <div class="actions">
+            <a href="{% url 'login' %}" class="btn btn-primary">
+                Return to Login
+            </a>
+
+            <a href="/" class="btn btn-secondary">
+                Home
+            </a>
+        </div>
+
+    </div>
+
+</body>
+</html>

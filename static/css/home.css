@@ -1,0 +1,579 @@
+/* =========================
+   MAIN CONTENT
+========================= */
+
+.main-content {
+    flex: 1;
+    padding: 30px;
+}
+
+.topbar,
+.create-post-card,
+.posts-container {
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* =========================
+   TOPBAR
+========================= */
+.topbar h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.feed-filters {
+    display: flex;
+    gap: 10px;
+}
+
+.filter-btn {
+    text-decoration: none;
+    background: white;
+    padding: 8px 12px;
+
+    border-radius: 10px;
+    font-size: 14px;
+
+    color: #1b5e20;
+    font-weight: bold;
+
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+
+    transition: 0.2s ease;
+}
+
+.filter-btn:hover {
+    transform: translateY(-2px);
+}
+
+.filter-btn.active {
+    background: #1b5e20;
+    color: white;
+}
+
+/* Topbar layout */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.topbar-right {
+    position: relative;
+}
+
+/* Notification Bell Styles */
+.notification-container {
+    position: relative;
+}
+
+.notification-bell {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    position: relative;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: background 0.3s;
+}
+
+.notification-bell:hover {
+    background: #f0f0f0;
+}
+
+.notification-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #ff4444;
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    min-width: 18px;
+    text-align: center;
+}
+
+.notification-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 350px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    z-index: 1000;
+    margin-top: 10px;
+    max-height: 500px;
+    display: flex;
+    flex-direction: column;
+}
+
+.notification-header {
+    padding: 1rem;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notification-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.mark-all-read {
+    background: none;
+    border: none;
+    color: #4caf50;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.notification-list {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 400px;
+}
+
+.notification-item {
+    padding: 1rem;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.notification-item.unread {
+    background: #f8f9fa;
+}
+
+.notification-item:hover {
+    background: #f5f5f5;
+}
+
+.notification-icon {
+    font-size: 1.2rem;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-message {
+    margin: 0 0 5px 0;
+    font-size: 0.9rem;
+    color: #333;
+}
+
+.notification-time {
+    font-size: 0.7rem;
+    color: #999;
+}
+
+.notification-footer {
+    padding: 0.75rem;
+    text-align: center;
+    border-top: 1px solid #e0e0e0;
+}
+
+.view-all {
+    text-decoration: none;
+    color: #4caf50;
+    font-size: 0.85rem;
+}
+
+.notification-loading, .no-notifications {
+    padding: 2rem;
+    text-align: center;
+    color: #999;
+}
+
+/* =========================
+   CREATE POST
+========================= */
+
+/* Complete CSS for Create Post Component */
+
+.create-post-card {
+    background: white;
+    padding: 15px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+    transition: 0.2s ease;
+}
+
+.create-post-top {
+    display: flex;
+    gap: 10px;
+}
+
+.post-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #1b5e20;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.create-post-top textarea {
+    width: 100%;
+    min-height: 70px;
+    border: none;
+    outline: none;
+    resize: none;
+    background: #f6f8f6;
+    padding: 10px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+/* focus improvement */
+.create-post-top textarea:focus {
+    border: 1px solid #1b5e20;
+    box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.1);
+}
+
+/* Bottom section with image button and publish button */
+.create-post-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #e8ece8;
+}
+
+/* Image upload button styling */
+.upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    color: #2e7d32;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.upload-btn i {
+    font-size: 18px;
+}
+
+.upload-btn:hover {
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+
+/* Publish button styling */
+.publish-btn {
+    background: #1b5e20;
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.publish-btn:hover {
+    background: #0d4712;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(27, 94, 32, 0.2);
+}
+
+.publish-btn:active {
+    transform: translateY(0);
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+    .create-post-bottom {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .publish-btn {
+        width: 100%;
+        order: 1;
+    }
+    
+    .upload-btn {
+        order: 2;
+        justify-content: center;
+        width: 100%;
+        border: 1px solid #e0e0e0;
+    }
+}
+
+/* =========================
+   POSTS
+========================= */
+
+.posts-container {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.post-card {
+    background: white;
+    padding: 15px;
+
+    border-radius: 15px;
+
+    border: 1px solid #f0f0f0;
+
+    box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+
+    transition: 0.2s ease;
+}
+
+.post-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+/* HEADER */
+
+.post-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.post-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.post-avatar {
+    width: 38px;
+    height: 38px;
+
+    border-radius: 50%;
+    background: #228b4a;
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: bold;
+}
+
+.post-user-info h3 {
+    font-size: 15px;
+}
+
+.post-user-info span {
+    font-size: 12px;
+    color: gray;
+}
+
+/* CONTENT */
+
+.post-content {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* IMAGE */
+
+.post-image img {
+    width: 100%;
+    margin-top: 10px;
+    border-radius: 12px;
+}
+
+/* =========================
+   ACTIONS
+========================= */
+
+.post-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.post-actions button {
+    border: none;
+    background: #f3f6f3;
+
+    padding: 7px 10px;
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    font-weight: 600;
+
+    transition: 0.2s ease;
+}
+
+.post-actions button:hover {
+    background: #e6f3e6;
+    transform: translateY(-1px);
+}
+
+.post-actions i {
+    font-size: 14px;
+}
+
+.upvote-btn.upvoted {
+    background: #1b5e20;
+    color: white;
+}
+
+/* =========================
+   COMMENTS
+========================= */
+
+.comments-section {
+    margin-top: 10px;
+    border-top: 1px solid #eee;
+
+    padding-top: 10px;
+    background: #fafafa;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-bottom: 10px;
+}
+
+.comment {
+    display: flex;
+    gap: 10px;
+}
+
+.comment-avatar {
+    width: 28px;
+    height: 28px;
+
+    border-radius: 50%;
+    background: #1b5e20;
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.comment-content {
+    background: #f6f8f6;
+    padding: 8px;
+
+    border-radius: 10px;
+    width: 100%;
+
+    transition: 0.2s ease;
+}
+
+.comment-content:hover {
+    background: #eef6ee;
+}
+
+.comment-form {
+    display: flex;
+    gap: 8px;
+}
+
+.comment-form textarea {
+    flex: 1;
+    padding: 8px;
+
+    border-radius: 10px;
+    border: 1px solid #ddd;
+
+    outline: none;
+    resize: none;
+}
+
+.comment-form textarea:focus {
+    border: 1px solid #1b5e20;
+    box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.1);
+}
+
+.comment-form button {
+    background: #1b5e20;
+    color: white;
+
+    border: none;
+    padding: 8px 12px;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+}
+
+/* =========================
+   DELETE ACTION
+========================= */
+
+.delete-post-btn {
+    background: none;
+    border: none;
+    color: #999;
+    padding: 6px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s ease;
+}
+
+.delete-post-btn:hover {
+    background: #ffebee;
+    color: #d32f2f;
+    transform: translateY(-1px);
+}
+
+.delete-post-btn:active {
+    transform: scale(0.95);
+}
+
+/* =========================
+   EMPTY STATE
+========================= */
+
+.no-posts {
+    text-align: center;
+    padding: 50px;
+    color: #777;
+    font-weight: 600;
+}

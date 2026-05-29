@@ -1,0 +1,66 @@
+{% extends 'forum/home.html' %}
+
+{% block content %}
+<div style="padding: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>All Notifications</h1>
+        <button id="markAllReadBtn" style="padding: 8px 16px; background: #4caf50; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            Mark all as read
+        </button>
+    </div>
+    
+    <div class="notifications-list">
+        {% for notification in notifications %}
+        <div class="notification-item {% if not notification.is_read %}unread{% endif %}" 
+             data-notification-id="{{ notification.id }}"
+             data-post-id="{{ notification.post.id }}"
+             style="padding: 1rem; border-bottom: 1px solid #e0e0e0; cursor: pointer; {% if not notification.is_read %}background: #f8f9fa;{% endif %}">
+            <div style="display: flex; gap: 12px;">
+                <div style="font-size: 1.2rem;">{% if notification.notification_type == 'upvote' %}<i class="fa-solid fa-arrow-up-long"></i>{% else %}<i class="fa-solid fa-comments"></i>{% endif %}</div>
+                <div style="flex: 1;">
+                    <p style="margin: 0 0 5px 0;">{{ notification.message }}</p>
+                    <small style="color: #999;">{{ notification.created_at|timesince }} ago</small>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: #999; padding: 2rem;">No notifications yet</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('.notification-item').on('click', function() {
+        const notificationId = $(this).data('notification-id');
+        const postId = $(this).data('post-id');
+        
+        $.ajax({
+            url: `/forum/notifications/mark-read/${notificationId}/`,
+            type: 'POST',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            success: function() {
+                if (postId) {
+                    window.location.href = `/forum/?post=${postId}`;
+                } else {
+                    location.reload();
+                }
+            }
+        });
+    });
+    
+    $('#markAllReadBtn').on('click', function() {
+        $.ajax({
+            url: '/forum/notifications/mark-all-read/',
+            type: 'POST',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            success: function() {
+                location.reload();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

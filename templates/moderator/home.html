@@ -1,0 +1,679 @@
+{% extends "moderator_base.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
+{% block title %}Plantayo - Moderator Dashboard{% endblock %}
+
+{% block content %}
+<div class="topbar">
+    <div class="topbar-left">
+        <h1>Moderator Dashboard</h1>
+        <div class="feed-filters">
+            <a href="?filter=popular" class="filter-btn {% if current_filter == 'popular' %}active{% endif %}">
+                <i class="fa-solid fa-fire"></i> Popular
+            </a>
+            <a href="?filter=latest" class="filter-btn {% if current_filter == 'latest' %}active{% endif %}">
+                <i class="fa-solid fa-clock"></i> Latest
+            </a>
+            <a href="?filter=reported" class="filter-btn {% if current_filter == 'reported' %}active{% endif %}">
+                <i class="fa-solid fa-flag"></i> Reported
+            </a>
+        </div>
+    </div>
+    
+    <div class="topbar-right">
+        <div class="notification-container">
+            <button class="notification-bell" id="notificationBell">
+                <i class="fa-regular fa-bell"></i>
+                <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+            </button>
+            
+            <div class="notification-dropdown" id="notificationDropdown" style="display: none;">
+                <div class="notification-header">
+                    <h3>Notifications</h3>
+                    <button id="markAllRead" class="mark-all-read">Mark all as read</button>
+                </div>
+                <div class="notification-list" id="notificationList">
+                    <div class="notification-loading">Loading notifications...</div>
+                </div>
+                <div class="notification-footer">
+                    <a href="{% url 'notifications' %}" class="view-all">View all notifications</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="create-post-card">
+    <form id="postForm" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="create-post-top">
+            <div class="post-avatar">{{ request.user.username|first|upper }}</div>
+            {{ post_form.content }}
+        </div>
+        <div class="create-post-bottom">
+            <label class="upload-btn">
+                <i class="fa-solid fa-image"></i> Add Image
+                <input type="file" name="image" accept="image/*" hidden>
+            </label>
+            <button type="submit" class="publish-btn">Publish Post</button>
+        </div>
+    </form>
+</div>
+
+<div class="posts-container" id="postsContainer">
+    {% for post in posts %}
+    <div class="post-card" data-post-id="{{ post.id }}" data-user-id="{{ post.user.id }}">
+        <div class="post-header">
+            <div class="post-user">
+                <div class="post-avatar">{{ post.user.username|first|upper }}</div>
+                <div class="post-user-info">
+                    <h3>{{ post.user.username }}</h3>
+                    <span>{{ post.created_at|timesince }} ago</span>
+                    {% if post.is_reported %}
+                    <span class="reported-badge"><i class="fa-solid fa-flag"></i> Reported</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="moderator-actions">
+                {% if post.is_reported %}
+                <button class="resolve-report-btn" data-post-id="{{ post.id }}">
+                    <i class="fa-solid fa-check"></i> Resolve
+                </button>
+                {% endif %}
+                <button class="mod-delete-post-btn" data-post-id="{{ post.id }}">
+                    <i class="fa-solid fa-trash"></i> Delete
+                </button>
+                <button class="mod-warn-user-btn" data-user-id="{{ post.user.id }}" data-username="{{ post.user.username }}">
+                    <i class="fa-solid fa-exclamation-triangle"></i> Warn
+                </button>
+                <button class="mod-ban-user-btn" data-user-id="{{ post.user.id }}" data-username="{{ post.user.username }}">
+                    <i class="fa-solid fa-ban"></i> Ban
+                </button>
+            </div>
+        </div>
+
+        <div class="post-content">{{ post.content|linebreaksbr }}</div>
+
+        {% if post.image %}
+        <div class="post-image">
+            <img src="{{ post.image.url }}" alt="Post Image">
+        </div>
+        {% endif %}
+
+        <div class="post-actions">
+            <button class="upvote-btn {% if post.user_has_upvoted %}upvoted{% endif %}" 
+                data-post-id="{{ post.id }}">
+                <i class="fa-solid fa-arrow-up"></i>
+                <span class="upvote-count">{{ post.upvote_count }}</span>
+            </button>
+
+            <button class="comment-toggle-btn" data-post-id="{{ post.id }}">
+                <i class="fa-regular fa-comment"></i>
+                <span class="comment-count">{{ post.comment_count }}</span>
+            </button>
+        </div>
+
+        <div class="comments-section" id="comments-{{ post.id }}" style="display: none;">
+            <div class="comments-list" id="comments-list-{{ post.id }}">
+            </div>
+            <form class="comment-form" data-post-id="{{ post.id }}">
+                {% csrf_token %}
+                <textarea name="content" placeholder="Write a comment..." rows="2"></textarea>
+                <button type="submit">Post Comment</button>
+            </form>
+        </div>
+    </div>
+    {% empty %}
+    <div class="no-posts">
+        <p>No posts yet. Be the first to share something! 🌱</p>
+    </div>
+    {% endfor %}
+</div>
+
+<div id="moderationModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="modal-close">&times;</span>
+        <h3 id="modalTitle">Moderate User</h3>
+        <p id="modalMessage"></p>
+        <textarea id="moderationReason" placeholder="Enter reason for this action..." rows="4"></textarea>
+        <div class="modal-buttons">
+            <button id="modalConfirmBtn" class="btn-danger">Confirm</button>
+            <button id="modalCancelBtn" class="btn-secondary">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.moderator-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.moderator-actions button {
+    padding: 4px 8px;
+    font-size: 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.mod-delete-post-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.mod-delete-post-btn:hover {
+    background-color: #c82333;
+}
+
+.mod-warn-user-btn {
+    background-color: #ffc107;
+    color: #333;
+}
+
+.mod-warn-user-btn:hover {
+    background-color: #e0a800;
+}
+
+.mod-ban-user-btn {
+    background-color: #6c757d;
+    color: white;
+}
+
+.mod-ban-user-btn:hover {
+    background-color: #5a6268;
+}
+
+.resolve-report-btn {
+    background-color: #28a745;
+    color: white;
+}
+
+.resolve-report-btn:hover {
+    background-color: #218838;
+}
+
+.reported-badge {
+    background-color: #dc3545;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-left: 8px;
+}
+
+.modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 15% auto;
+    padding: 20px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+}
+
+.modal-close {
+    float: right;
+    cursor: pointer;
+    font-size: 28px;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.post-actions {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.upvote-btn, .comment-toggle-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+.upvote-btn {
+    color: #666;
+}
+
+.upvote-btn.upvoted {
+    color: #4caf50;
+    background-color: rgba(76, 175, 80, 0.1);
+}
+
+.comment-toggle-btn {
+    color: #666;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('textarea[name="content"]').removeAttr('required');
+
+    $('#postForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const content = formData.get('content');
+        const image = formData.get('image');
+        
+        if (!content.trim() && (!image || image.size === 0)) {
+            alert('Please add either text or an image to your post.');
+            return;
+        }
+        
+        $.ajax({
+            url: '{% url "create_post" %}',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.success) {
+                    location.reload();
+                } else {
+                    alert(response.error || 'Error creating post');
+                }
+            },
+            error: function() {
+                alert('Error creating post. Please try again.');
+            }
+        });
+    });
+
+    // Handle upvote
+    $('.upvote-btn').on('click', function() {
+        const btn = $(this);
+        const postId = btn.data('post-id');
+        
+        $.ajax({
+            url: `/forum/upvote/${postId}/`,
+            type: 'POST',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            success: function(response) {
+                if (response.success) {
+                    btn.find('.upvote-count').text(response.upvote_count);
+                    if (response.upvoted) {
+                        btn.addClass('upvoted');
+                    } else {
+                        btn.removeClass('upvoted');
+                    }
+                }
+            }
+        });
+    });
+
+    $('.mod-delete-post-btn').on('click', function() {
+        if (confirm('Are you sure you want to delete this post? This action cannot be undone.')) {
+            const postId = $(this).data('post-id');
+            
+            $.ajax({
+                url: `/moderator/delete-post/${postId}/`,
+                type: 'POST',
+                headers: {'X-CSRFToken': '{{ csrf_token }}'},
+                success: function(response) {
+                    if (response.success) {
+                        $(`.post-card[data-post-id="${postId}"]`).fadeOut(300, function() {
+                            $(this).remove();
+                        });
+                        alert('Post deleted successfully');
+                    } else {
+                        alert(response.error || 'Error deleting post');
+                    }
+                }
+            });
+        }
+    });
+
+    $('.resolve-report-btn').on('click', function() {
+        const btn = $(this);
+        const postId = btn.data('post-id');
+        
+        if (confirm('Mark this report as resolved?')) {
+            $.ajax({
+                url: `/moderator/resolve-report/${postId}/`,
+                type: 'POST',
+                headers: {'X-CSRFToken': '{{ csrf_token }}'},
+                success: function(response) {
+                    if (response.success) {
+                        btn.closest('.post-card').find('.reported-badge').remove();
+                        btn.remove();
+                        alert('Report resolved');
+                    }
+                }
+            });
+        }
+    });
+
+    let currentUserId = null;
+    let currentAction = null;
+    
+    $('.mod-warn-user-btn').on('click', function() {
+        const userId = $(this).data('user-id');
+        const username = $(this).data('username');
+        
+        currentUserId = userId;
+        currentAction = 'warn';
+        
+        $('#modalTitle').text(`Warn User: ${username}`);
+        $('#modalMessage').text('Please provide a reason for this warning:');
+        $('#moderationReason').val('');
+        $('#moderationModal').show();
+    });
+
+    $('.mod-ban-user-btn').on('click', function() {
+        const userId = $(this).data('user-id');
+        const username = $(this).data('username');
+        
+        currentUserId = userId;
+        currentAction = 'ban';
+        
+        $('#modalTitle').text(`Ban User: ${username}`);
+        $('#modalMessage').text('Please provide a reason for this ban:');
+        $('#moderationReason').val('');
+        $('#moderationModal').show();
+    });
+
+    $('#modalConfirmBtn').on('click', function() {
+        const reason = $('#moderationReason').val();
+        
+        if (!reason.trim()) {
+            alert('Please provide a reason for this action');
+            return;
+        }
+        
+        const url = currentAction === 'warn' ? 
+            `/moderator/warn-user/${currentUserId}/` : 
+            `/moderator/ban-user/${currentUserId}/`;
+        
+        $.ajax({
+            url: url,
+            type: 'POST',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            data: JSON.stringify({reason: reason}),
+            contentType: 'application/json',
+            success: function(response) {
+                if (response.success) {
+                    alert(response.message);
+                    $('#moderationModal').hide();
+                    if (currentAction === 'ban') {
+                        $(`.post-card[data-user-id="${currentUserId}"]`).fadeOut(300, function() {
+                            $(this).remove();
+                        });
+                    }
+                } else {
+                    alert(response.error || 'Error performing action');
+                }
+            },
+            error: function() {
+                alert('Error performing action');
+            }
+        });
+    });
+
+    $('.modal-close, #modalCancelBtn').on('click', function() {
+        $('#moderationModal').hide();
+    });
+
+    $(window).on('click', function(e) {
+        if ($(e.target).is('#moderationModal')) {
+            $('#moderationModal').hide();
+        }
+    });
+
+    $('.comment-toggle-btn').on('click', function() {
+        const postId = $(this).data('post-id');
+        const commentsSection = $(`#comments-${postId}`);
+        
+        if (commentsSection.is(':visible')) {
+            commentsSection.hide();
+        } else {
+            commentsSection.show();
+            loadComments(postId);
+        }
+    });
+
+    function loadComments(postId) {
+        const commentsList = $(`#comments-list-${postId}`);
+        
+        if (commentsList.children().length === 0) {
+            $.ajax({
+                url: `/forum/get-comments/${postId}/`,
+                type: 'GET',
+                success: function(response) {
+                    commentsList.empty();
+                    response.comments.forEach(comment => {
+                        commentsList.append(`
+                            <div class="comment" data-comment-id="${comment.id}">
+                                <div class="comment-avatar">${comment.user_initial}</div>
+                                <div class="comment-content">
+                                    <strong>${comment.username}</strong>
+                                    <p>${comment.content}</p>
+                                    <small>${comment.created_at}</small>
+                                </div>
+                                <div class="comment-moderator-actions">
+                                    <button class="mod-delete-comment-btn" data-comment-id="${comment.id}">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `);
+                    });
+                    
+                    $('.mod-delete-comment-btn').on('click', function() {
+                        if (confirm('Delete this comment?')) {
+                            const commentId = $(this).data('comment-id');
+                            $.ajax({
+                                url: `/moderator/delete-comment/${commentId}/`,
+                                type: 'POST',
+                                headers: {'X-CSRFToken': '{{ csrf_token }}'},
+                                success: function(response) {
+                                    if (response.success) {
+                                        $(`.comment[data-comment-id="${commentId}"]`).remove();
+                                        const commentCount = $(`.comment-toggle-btn[data-post-id="${postId}"] .comment-count`);
+                                        const currentCount = parseInt(commentCount.text()) || 0;
+                                        commentCount.text(currentCount - 1);
+                                    }
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+        }
+    }
+
+    $('.comment-form').on('submit', function(e) {
+        e.preventDefault();
+        const form = $(this);
+        const postId = form.data('post-id');
+        const content = form.find('textarea').val();
+        
+        if (!content.trim()) return;
+        
+        $.ajax({
+            url: `/forum/comment/${postId}/`,
+            type: 'POST',
+            data: {
+                content: content,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+            success: function(response) {
+                if (response.success) {
+                    const commentsList = $(`#comments-list-${postId}`);
+                    commentsList.append(`
+                        <div class="comment">
+                            <div class="comment-avatar">${response.user_initial}</div>
+                            <div class="comment-content">
+                                <strong>${response.username}</strong>
+                                <p>${response.content}</p>
+                                <small>${response.created_at}</small>
+                            </div>
+                        </div>
+                    `);
+                    
+                    form.find('textarea').val('');
+                    
+                    const commentCount = $(`.comment-toggle-btn[data-post-id="${postId}"] .comment-count`);
+                    const currentCount = parseInt(commentCount.text()) || 0;
+                    commentCount.text(currentCount + 1);
+                }
+            }
+        });
+    });
+
+    $('input[type="file"]').on('change', function() {
+        const fileName = $(this).val().split('\\').pop();
+        if (fileName) {
+            $(this).parent().append(`<span style="margin-left: 10px;">${fileName}</span>`);
+        }
+    });
+});
+
+let notificationCheckInterval = null;
+
+function startNotificationChecker() {
+    checkNotifications();
+    notificationCheckInterval = setInterval(checkNotifications, 5000);
+}
+
+function checkNotifications() {
+    $.ajax({
+        url: '/forum/notifications/get/',
+        type: 'GET',
+        success: function(response) {
+            if (response.count > 0) {
+                $('#notificationBadge').text(response.count).show();
+                if ($('#notificationDropdown').is(':visible')) {
+                    loadNotifications();
+                }
+            } else {
+                $('#notificationBadge').hide();
+            }
+        }
+    });
+}
+
+function loadNotifications() {
+    $.ajax({
+        url: '/forum/notifications/get/',
+        type: 'GET',
+        success: function(response) {
+            const notificationList = $('#notificationList');
+            
+            if (response.notifications.length === 0) {
+                notificationList.html('<div class="no-notifications">No new notifications</div>');
+                return;
+            }
+            
+            let html = '';
+            response.notifications.forEach(notification => {
+                let icon = notification.type === 'upvote' ? '<i class="fa-solid fa-arrow-up-long"></i>' : '<i class="fa-solid fa-comments"></i>';
+                html += `
+                    <div class="notification-item unread" data-notification-id="${notification.id}" data-post-id="${notification.post_id}">
+                        <div class="notification-icon">${icon}</div>
+                        <div class="notification-content">
+                            <p class="notification-message">${notification.message}</p>
+                            <span class="notification-time">${notification.created_at}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            notificationList.html(html);
+            
+            $('.notification-item').on('click', function() {
+                const notificationId = $(this).data('notification-id');
+                const postId = $(this).data('post-id');
+                
+                $.ajax({
+                    url: `/forum/notifications/mark-read/${notificationId}/`,
+                    type: 'POST',
+                    headers: {'X-CSRFToken': '{{ csrf_token }}'},
+                    success: function() {
+                        if (postId) {
+                            window.location.href = `/forum/?post=${postId}`;
+                        }
+                    }
+                });
+            });
+        }
+    });
+}
+
+$('#notificationBell').on('click', function(e) {
+    e.stopPropagation();
+    $('#notificationDropdown').toggle();
+    if ($('#notificationDropdown').is(':visible')) {
+        loadNotifications();
+    }
+});
+
+$(document).on('click', function(e) {
+    if (!$(e.target).closest('.notification-container').length) {
+        $('#notificationDropdown').hide();
+    }
+});
+
+$('#markAllRead').on('click', function() {
+    $.ajax({
+        url: '/forum/notifications/mark-all-read/',
+        type: 'POST',
+        headers: {'X-CSRFToken': '{{ csrf_token }}'},
+        success: function() {
+            $('#notificationBadge').hide();
+            loadNotifications();
+        }
+    });
+});
+
+startNotificationChecker();
+</script>
+{% endblock %}

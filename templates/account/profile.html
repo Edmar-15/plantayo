@@ -1,0 +1,330 @@
+{% extends request.user.is_staff|yesno:"moderator_base.html,base.html" %}
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block title %}Plantayo - My Profile{% endblock %}
+
+{% block content %}
+<div class="topbar">
+    <div class="topbar-left">
+        <h1>My Profile</h1>
+    </div>
+    <div class="topbar-right">
+    </div>
+</div>
+
+<div class="profile-container">
+    <div class="profile-header">
+        {% if request.user.is_staff %}
+        <div class="staff-badge">
+            <span><i class="fa-solid fa-shield-haltered"></i> Moderator</span>
+        </div>
+        {% endif %}
+
+        <div class="profile-image" id="profileImageContainer">
+            {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" alt="{{ user.username }}" id="profileImage">
+            {% else %}
+                <div class="profile-image-placeholder" id="profileImagePlaceholder">
+                    {{ user.username|first|upper }}
+                </div>
+            {% endif %}
+            <div class="image-upload-overlay" onclick="document.getElementById('imageUpload').click()">
+                <i class="fa-solid fa-camera"></i> Upload
+            </div>
+        </div>
+        
+        <div class="profile-name">
+            <span id="displayUsername">{{ user.username }}</span>
+            <span class="inline-edit-icon username-edit-icon" onclick="editUsername()">
+                <i class="fa-solid fa-pen"></i>
+            </span>
+            <div id="usernameEdit" class="hidden" style="margin-top: 15px; width: 100%;">
+                <input type="text" id="usernameInput" class="edit-field" placeholder="Username" value="{{ user.username }}">
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="saveUsername()">Save</button>
+                    <button class="btn btn-secondary" onclick="cancelUsernameEdit()">Cancel</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="profile-email">
+            <span id="displayEmail">{{ user.email }}</span>
+        </div>
+    </div>
+    
+    <div class="profile-content">
+        <div id="messageContainer"></div>
+        
+        <div class="info-card" id="bioCard">
+            <div class="info-label">
+                Bio
+                <span class="inline-edit-icon" onclick="editField('bio')">
+                    <i class="fa-solid fa-pen"></i>
+                </span>
+            </div>
+            <div id="bioDisplay" class="info-value">{{ profile.bio|default:"No bio added yet. Click edit to tell us about yourself!" }}</div>
+            <div id="bioEdit" class="hidden">
+                <textarea id="bioInput" class="edit-field" rows="4">{{ profile.bio|default:'' }}</textarea>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="saveField('bio')">Save</button>
+                    <button class="btn btn-secondary" onclick="cancelEdit('bio')">Cancel</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-card" id="phoneCard">
+            <div class="info-label">
+                Phone
+                <span class="inline-edit-icon" onclick="editField('phone')">
+                    <i class="fa-solid fa-pen"></i>
+                </span>
+            </div>
+            <div id="phoneDisplay" class="info-value">{{ profile.phone|default:"No phone number added" }}</div>
+            <div id="phoneEdit" class="hidden">
+                <input type="tel" id="phoneInput" class="edit-field" value="{{ profile.phone|default:'' }}">
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="saveField('phone')">Save</button>
+                    <button class="btn btn-secondary" onclick="cancelEdit('phone')">Cancel</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-card" id="addressCard">
+            <div class="info-label">
+                Address
+                <span class="inline-edit-icon" onclick="editField('address')">
+                    <i class="fa-solid fa-pen"></i>
+                </span>
+            </div>
+            <div id="addressDisplay" class="info-value">{{ profile.address|default:"No address added" }}</div>
+            <div id="addressEdit" class="hidden">
+                <input type="text" id="addressInput" class="edit-field" value="{{ profile.address|default:'' }}">
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="saveField('address')">Save</button>
+                    <button class="btn btn-secondary" onclick="cancelEdit('address')">Cancel</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="member-since">
+            <i class="fa-regular fa-calendar-alt"></i> Member since {{ user.date_joined|date:"F j, Y" }}
+        </div>
+    </div>
+</div>
+
+<form id="imageUploadForm" method="POST" enctype="multipart/form-data" style="display: none;">
+    {% csrf_token %}
+    <input type="file" id="imageUpload" name="profile_picture" accept="image/*" onchange="uploadImage()">
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    const csrftoken = getCookie('csrftoken');
+    
+    function showMessage(message, type = 'success') {
+        const messageContainer = document.getElementById('messageContainer');
+        messageContainer.innerHTML = `
+            <div class="message message-${type}">${message}</div>
+        `;
+        setTimeout(() => {
+            messageContainer.innerHTML = '';
+        }, 3000);
+    }
+    
+    function editUsername() {
+        document.getElementById('displayUsername').style.display = 'none';
+        document.getElementById('usernameEdit').classList.remove('hidden');
+    }
+    
+    function cancelUsernameEdit() {
+        document.getElementById('usernameInput').value = "{{ user.username }}";
+        document.getElementById('displayUsername').style.display = 'block';
+        document.getElementById('usernameEdit').classList.add('hidden');
+    }
+    
+    async function saveUsername() {
+        const username = document.getElementById('usernameInput').value;
+        
+        if (!username) {
+            showMessage('Username cannot be empty', 'error');
+            return;
+        }
+        
+        const saveBtn = event.target;
+        const originalText = saveBtn.textContent;
+        saveBtn.textContent = 'Saving...';
+        saveBtn.disabled = true;
+        
+        try {
+            const response = await fetch('/profile/update-username/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                },
+                body: JSON.stringify({
+                    username: username
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                document.getElementById('displayUsername').innerHTML = username;
+                document.getElementById('displayUsername').style.display = 'block';
+                document.getElementById('usernameEdit').classList.add('hidden');
+                showMessage('Username updated successfully!');
+                
+                const placeholder = document.getElementById('profileImagePlaceholder');
+                if (placeholder && placeholder.style.display !== 'none') {
+                    placeholder.innerHTML = username.charAt(0).toUpperCase();
+                }
+            } else {
+                showMessage(data.error || 'Error updating username', 'error');
+            }
+        } catch (error) {
+            showMessage('Error saving data. Please try again.', 'error');
+        } finally {
+            saveBtn.textContent = originalText;
+            saveBtn.disabled = false;
+        }
+    }
+    
+    function editField(field) {
+        document.getElementById(`${field}Display`).style.display = 'none';
+        document.getElementById(`${field}Edit`).classList.remove('hidden');
+        document.getElementById(`${field}Card`).classList.add('edit-mode');
+    }
+    
+    function cancelEdit(field) {
+        const originalValue = document.getElementById(`${field}Display`).innerText;
+        if (field === 'bio') {
+            const defaultText = "No bio added yet. Click edit to tell us about yourself!";
+            document.getElementById(`${field}Input`).value = originalValue === defaultText ? '' : originalValue;
+        } else {
+            const defaultText = `No ${field} added`;
+            document.getElementById(`${field}Input`).value = originalValue === defaultText ? '' : originalValue;
+        }
+        
+        document.getElementById(`${field}Display`).style.display = 'block';
+        document.getElementById(`${field}Edit`).classList.add('hidden');
+        document.getElementById(`${field}Card`).classList.remove('edit-mode');
+    }
+    
+    async function saveField(field) {
+        const value = document.getElementById(`${field}Input`).value;
+        const saveBtn = event.target;
+        const originalText = saveBtn.textContent;
+        saveBtn.textContent = 'Saving...';
+        saveBtn.disabled = true;
+        
+        try {
+            const response = await fetch('/profile/update/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                },
+                body: JSON.stringify({
+                    field: field,
+                    value: value
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                const displayValue = value || (field === 'bio' ? "No bio added yet. Click edit to tell us about yourself!" : `No ${field} added`);
+                document.getElementById(`${field}Display`).innerHTML = displayValue;
+                document.getElementById(`${field}Display`).style.display = 'block';
+                document.getElementById(`${field}Edit`).classList.add('hidden');
+                document.getElementById(`${field}Card`).classList.remove('edit-mode');
+                showMessage(`${field.charAt(0).toUpperCase() + field.slice(1)} updated successfully!`);
+            } else {
+                showMessage(data.error || 'Error updating field', 'error');
+            }
+        } catch (error) {
+            showMessage('Error saving data. Please try again.', 'error');
+        } finally {
+            saveBtn.textContent = originalText;
+            saveBtn.disabled = false;
+        }
+    }
+    
+    async function uploadImage() {
+        const fileInput = document.getElementById('imageUpload');
+        const file = fileInput.files[0];
+        
+        if (!file) return;
+        
+        const formData = new FormData();
+        formData.append('profile_picture', file);
+        
+        const container = document.getElementById('profileImageContainer');
+        container.style.opacity = '0.5';
+        
+        try {
+            const response = await fetch('/profile/update-image/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                },
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                const img = document.getElementById('profileImage');
+                const placeholder = document.getElementById('profileImagePlaceholder');
+                
+                if (img) {
+                    img.src = data.image_url + '?t=' + new Date().getTime();
+                    img.style.display = 'block';
+                    if (placeholder) placeholder.style.display = 'none';
+                } else {
+                    const newImg = document.createElement('img');
+                    newImg.id = 'profileImage';
+                    newImg.src = data.image_url + '?t=' + new Date().getTime();
+                    newImg.alt = 'Profile Picture';
+                    container.innerHTML = '';
+                    container.appendChild(newImg);
+                    const overlay = document.createElement('div');
+                    overlay.className = 'image-upload-overlay';
+                    overlay.onclick = () => document.getElementById('imageUpload').click();
+                    overlay.innerHTML = '<i class="fa-solid fa-camera"></i> Upload';
+                    container.appendChild(overlay);
+                }
+                
+                showMessage('Profile picture updated successfully!');
+            } else {
+                showMessage(data.error || 'Error uploading image', 'error');
+            }
+        } catch (error) {
+            showMessage('Error uploading image. Please try again.', 'error');
+        } finally {
+            container.style.opacity = '1';
+            fileInput.value = '';
+        }
+    }
+</script>
+{% endblock %}

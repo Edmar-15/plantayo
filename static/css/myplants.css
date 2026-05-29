@@ -1,0 +1,729 @@
+/* =========================
+   DASHBOARD LAYOUT
+========================= */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main-content {
+    flex: 1;
+    padding: 30px;
+    background: #f6f8f6;
+}
+
+/* =========================
+   TOPBAR
+========================= */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    max-width: 900px;
+    width: 100%;
+
+    margin: 0 auto 25px auto;
+}
+
+.topbar h1 {
+    font-size: 28px;
+    margin: 0;
+}
+
+.topbar p {
+    font-size: 13px;
+    color: #666;
+}
+
+.topbar-right {
+    display: flex;
+    gap: 10px;
+}
+
+/* =========================
+   CARD SYSTEM (GLOBAL)
+========================= */
+
+.card {
+    background: white;
+    border-radius: 15px;
+
+    padding: 15px;
+    margin-bottom: 18px;
+
+    box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+
+    border: 1px solid #1b5e20;
+
+    transition: 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+/* =========================
+   WEATHER SECTION
+========================= */
+
+.weather-section {
+    max-width: 900px;
+    margin: 0 auto 25px auto;
+}
+
+.weather-section h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.weather-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.weather-card {
+    background: #f6f8f6;
+    padding: 12px;
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+.weather-card i {
+    font-size: 18px;
+    color: #1b5e20;
+    margin-bottom: 5px;
+}
+
+.weather-card h3 {
+    font-size: 18px;
+    margin: 5px 0;
+}
+
+.weather-card p {
+    font-size: 12px;
+    color: #666;
+}
+
+/* =========================
+   TOOLBAR (NEW)
+========================= */
+
+.toolbar {
+    max-width: 900px;
+    margin: 0 auto 20px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.search-filter {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+.search-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.search-input:focus {
+    border-color: #1b5e20;
+    box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.1);
+}
+
+.filter-select {
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 14px;
+    background: white;
+    cursor: pointer;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.filter-select:focus {
+    border-color: #1b5e20;
+}
+
+/* =========================
+   BUTTONS (UPDATED)
+========================= */
+
+.btn {
+    border: none;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s ease;
+    font-size: 13px;
+}
+
+.btn-primary {
+    background: #1b5e20;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #228b4a;
+    transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-danger {
+    background: #c62828;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #e53935;
+    transform: translateY(-1px);
+}
+
+.btn-danger:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-secondary {
+    background: #228b4a;
+    color: white;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: 0.2s ease;
+    display: inline-block;
+    font-size: 13px;
+}
+
+.btn-secondary:hover {
+    background: #4caf50;
+    transform: translateY(-1px);
+}
+
+.btn-small {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+/* =========================
+   PLANTS GRID
+========================= */
+
+.plants-grid {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* =========================
+   PLANT CARD (UPDATED)
+========================= */
+
+.plant-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.plant-header {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+/* Plant Image Styles */
+.plant-thumb {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #1b5e20;
+    background: #f6f8f6;
+    flex-shrink: 0;
+}
+
+.plant-thumb-placeholder {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1b5e20 0%, #228b4a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    border: 2px solid #1b5e20;
+    flex-shrink: 0;
+    color: white;
+}
+
+.plant-title {
+    flex: 1;
+}
+
+.plant-header h3 {
+    font-size: 18px;
+    margin: 0 0 5px 0;
+}
+
+.plant-header small {
+    font-size: 12px;
+    color: gray;
+    font-weight: normal;
+}
+
+.plant-date {
+    font-size: 12px;
+    color: gray;
+}
+
+/* =========================
+   WATER STATUS (UPDATED)
+========================= */
+
+.watering-status {
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.watering-status.good {
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+
+.watering-status.warning {
+    background: #fff8e1;
+    color: #ff9800;
+}
+
+.watering-status.danger {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.badge.good {
+    background: #1b5e20;
+    color: white;
+}
+
+.badge.warning {
+    background: #ff9800;
+    color: white;
+}
+
+.badge.danger {
+    background: #c62828;
+    color: white;
+}
+
+/* =========================
+   WATER PROGRESS BAR (NEW)
+========================= */
+
+.water-progress {
+    margin: 5px 0;
+}
+
+.progress-bar-bg {
+    background: #e0e0e0;
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 5px;
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #1b5e20, #4caf50);
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+    width: 0%;
+}
+
+.days-until-water {
+    font-size: 12px;
+    color: #666;
+}
+
+/* =========================
+   PLANT INFO
+========================= */
+
+.plant-info {
+    font-size: 13px;
+    color: #555;
+    padding: 10px 0;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+/* =========================
+   NOTES (UPDATED)
+========================= */
+
+.notes-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.notes-form textarea {
+    width: 100%;
+    min-height: 70px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    resize: vertical;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border 0.2s ease;
+}
+
+.notes-form textarea:focus {
+    border: 1px solid #1b5e20;
+    box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.1);
+}
+
+/* =========================
+   ACTION BUTTONS (UPDATED)
+========================= */
+
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* =========================
+   EMPTY STATE (UPDATED)
+========================= */
+
+.empty-state {
+    text-align: center;
+    padding: 50px;
+    color: #777;
+}
+
+.empty-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.empty-state h3 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.empty-state p {
+    margin-bottom: 15px;
+}
+
+.steps {
+    text-align: left;
+    max-width: 300px;
+    margin: 20px auto;
+    padding-left: 20px;
+}
+
+.steps li {
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+.empty-link {
+    color: #1b5e20;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.empty-link:hover {
+    color: #228b4a;
+    text-decoration: underline;
+}
+
+/* =========================
+   TOAST NOTIFICATIONS (NEW)
+========================= */
+
+#toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+
+.toast {
+    background: white;
+    color: #333;
+    padding: 12px 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    margin-top: 10px;
+    animation: slideIn 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.toast.success { border-left: 4px solid #4caf50; }
+.toast.error { border-left: 4px solid #f44336; }
+.toast.warning { border-left: 4px solid #ff9800; }
+.toast.info { border-left: 4px solid #2196f3; }
+
+.toast i {
+    font-size: 18px;
+}
+
+.toast.success i { color: #4caf50; }
+.toast.error i { color: #f44336; }
+.toast.warning i { color: #ff9800; }
+.toast.info i { color: #2196f3; }
+
+/* =========================
+   ANIMATIONS (NEW)
+========================= */
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.fa-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* =========================
+   MESSAGES/ALERTS (NEW)
+========================= */
+
+.alerts-container {
+    max-width: 900px;
+    margin: 0 auto 20px auto;
+}
+
+.custom-alert {
+    background: white;
+    border-radius: 10px;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-left: 4px solid;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    animation: slideIn 0.3s ease;
+}
+
+.custom-alert.alert-success {
+    border-left-color: #4caf50;
+    background: #f1f8e9;
+}
+
+.custom-alert.alert-error {
+    border-left-color: #f44336;
+    background: #ffebee;
+}
+
+.custom-alert.alert-warning {
+    border-left-color: #ff9800;
+    background: #fff8e1;
+}
+
+.custom-alert.alert-info {
+    border-left-color: #2196f3;
+    background: #e3f2fd;
+}
+
+.alert-icon {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.alert-text {
+    flex: 1;
+    font-size: 14px;
+}
+
+.alert-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #999;
+    padding: 0 5px;
+    transition: color 0.2s ease;
+}
+
+.alert-close:hover {
+    color: #333;
+}
+
+/* =========================
+   RESPONSIVE (UPDATED)
+========================= */
+
+@media (max-width: 768px) {
+
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .weather-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+    
+    /* New responsive additions */
+    .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .search-filter {
+        flex-direction: column;
+    }
+    
+    .search-input,
+    .filter-select {
+        width: 100%;
+    }
+    
+    .actions {
+        flex-direction: column;
+    }
+    
+    .btn, .btn-primary, .btn-danger, .btn-secondary {
+        width: 100%;
+        text-align: center;
+    }
+    
+    .plant-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .plant-thumb-placeholder {
+        margin: 0 auto;
+    }
+    
+    .watering-status {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .badge {
+        margin-top: 5px;
+    }
+    
+    .empty-state {
+        padding: 30px 20px;
+    }
+    
+    .steps {
+        padding-left: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .weather-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .toast {
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+}
+
+/* =========================
+   UTILITY CLASSES (NEW)
+========================= */
+
+.text-center {
+    text-align: center;
+}
+
+.mt-2 {
+    margin-top: 10px;
+}
+
+.mb-2 {
+    margin-bottom: 10px;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Fix for border typo */
+.card {
+    border: 1px solid #1b5e20; /* Fixed from "soli" to "solid" */
+}

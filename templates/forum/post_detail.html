@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/post.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+
+    <div class="post-page-top">
+        <a href="{% url 'forum_home' %}" class="back-btn">
+            ← Back to all posts
+        </a>
+    </div>
+
+    <div class="post-card">
+
+        <div class="post-header">
+            <div class="post-user">
+
+                <div class="post-avatar">
+                    {{ post.user.username|first|upper }}
+                </div>
+
+                <div class="post-user-info">
+                    <h3>{{ post.user.username }}</h3>
+                    <span>{{ post.created_at|date:"F d, Y" }}</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="post-content">
+            <p>{{ post.content }}</p>
+        </div>
+
+        {% if post.image %}
+        <div class="post-image">
+            <img src="{{ post.image.url }}" alt="Post image">
+        </div>
+        {% endif %}
+
+        <div class="post-actions">
+            <button>
+                <i class="fa-solid fa-arrow-up"></i>
+                <span class="upvote-count">{{ post.upvote_count }}</span>
+            </button>
+
+            <button>
+                <i class="fa-regular fa-comment"></i>
+                <span class="comment-count">{{ post.comment_count }}</span>
+            </button>
+        </div>
+
+    </div>
+
+    <div class="comments-wrapper">
+
+        <div class="comments-header">
+            <h2>Comments</h2>
+            <span>{{ comments.count }}</span>
+        </div>
+
+        <div class="comments-section">
+
+            {% for comment in comments %}
+            <div class="comment">
+
+                <div class="comment-avatar">
+                    {{ comment.user.username|first|upper }}
+                </div>
+
+                <div class="comment-content">
+
+                    <div class="comment-top">
+                        <strong>{{ comment.user.username }}</strong>
+                        <small>{{ comment.created_at|date:"F d, Y • h:i A" }}</small>
+                    </div>
+
+                    <p>{{ comment.content }}</p>
+
+                </div>
+
+            </div>
+            {% empty %}
+
+            <div class="no-comments">
+                No comments yet.
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

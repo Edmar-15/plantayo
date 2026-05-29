@@ -1,0 +1,99 @@
+{% extends 'account_base.html' %}
+{% load static %}
+
+{% block title %}Plantayo - Register{% endblock %}
+
+{% block auth_content %}
+<h1 class="welcome-title">Create Account</h1>
+
+<form method="POST" class="auth-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div class="form-group">
+        <label>USERNAME</label>
+
+        <div class="input-icon">
+            <i class="fas fa-user"></i>
+            {{ form.username }}
+        </div>
+
+        {{ form.username.errors }}
+    </div>
+
+    <div class="form-group">
+        <label>EMAIL ADDRESS</label>
+
+        <div class="input-icon">
+            <i class="fas fa-envelope"></i>
+            {{ form.email }}
+        </div>
+
+        {{ form.email.errors }}
+    </div>
+
+    <div class="form-group">
+        <label>PASSWORD</label>
+
+        <div class="input-icon">
+            <i class="fas fa-lock"></i>
+            {{ form.password }}
+        </div>
+
+        {{ form.password.errors }}
+    </div>
+
+    <div class="form-group">
+        <label>CONFIRM PASSWORD</label>
+
+        <div class="input-icon">
+            <i class="fas fa-lock"></i>
+            {{ form.password2 }}
+        </div>
+
+        {{ form.password2.errors }}
+    </div>
+
+    <div class="form-group">
+
+        <label>AGREEMENT</label>
+
+        <div class="consent-box">
+
+            {{ form.consent }}
+
+            <span>
+                I have read and agree to the
+                <a href="{% url 'privacy_notice' %}"
+                target="_blank"
+                class="privacy-link">
+                    Privacy Notice
+                </a>
+            </span>
+
+        </div>
+
+        {{ form.consent.errors }}
+
+    </div>
+
+    <button type="submit" class="btn-primary">
+        <i class="fas fa-user-plus"></i> Register
+    </button>
+</form>
+
+{% if messages %}
+    <div class="alert-messages">
+        {% for message in messages %}
+            <div class="alert {% if message.tags %}{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="register-callout">
+    Already have an account?
+    <a href="{% url 'login' %}">Sign in here</a>
+</div>
+{% endblock %}

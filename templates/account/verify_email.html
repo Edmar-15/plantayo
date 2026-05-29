@@ -1,0 +1,356 @@
+{% extends 'account_base.html' %}
+{% load static %}
+
+{% block title %}Plantayo - Verify Email{% endblock %}
+
+{% block auth_content %}
+<h1 class="welcome-title">Verify Your Email</h1>
+<p class="welcome-sub">Enter the OTP sent to your email address</p>
+
+<form method="POST" class="auth-form" id="otpForm">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label>VERIFICATION CODE</label>
+        <div class="input-icon">
+            <i class="fas fa-key"></i>
+            <input type="text" name="otp" id="otpInput" placeholder="Enter 6-digit OTP" required autocomplete="off">
+        </div>
+    </div>
+    
+    <button type="submit" class="btn-primary" id="verifyButton">
+        <i class="fas fa-check-circle"></i> Verify Email
+    </button>
+</form>
+
+<div id="messageContainer">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+
+<div class="action-links">
+    <a href="{% url 'register' %}">
+        <i class="fas fa-user-plus"></i> Back to Registration
+    </a>
+</div>
+
+<div class="register-callout">
+    Didn't receive the code?
+    <button type="button" id="resendButton" style="background: none; border: none; color: #1b5e20; cursor: pointer; padding: 0; font: inherit; text-decoration: underline;">
+        <span id="resendText">Click here to resend</span>
+        <span id="resendTimer" style="display: none;"></span>
+    </button>
+</div>
+
+<script>
+    let timeLeft = 300; 
+    let canResend = false;
+    let timerInterval;
+    let isProcessing = false;
+    
+    const otpInput = document.getElementById('otpInput');
+    const verifyButton = document.getElementById('verifyButton');
+    const resendButton = document.getElementById('resendButton');
+    const resendText = document.getElementById('resendText');
+    const resendTimer = document.getElementById('resendTimer');
+    const messageContainer = document.getElementById('messageContainer');
+    
+    function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+    }
+    
+    function showMessage(message, type) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `alert alert-${type}`;
+        messageDiv.innerHTML = message;
+        messageContainer.appendChild(messageDiv);
+        
+        setTimeout(() => {
+            messageDiv.style.opacity = '0';
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.remove();
+                }
+            }, 300);
+        }, 5000);
+    }
+    
+    function updateResendButton() {
+        if (isProcessing) {
+            resendText.style.display = 'inline';
+            resendTimer.style.display = 'none';
+            resendText.textContent = 'Sending...';
+            resendButton.disabled = true;
+            resendButton.style.opacity = '0.5';
+            resendButton.style.cursor = 'not-allowed';
+        } else if (timeLeft > 0 && !canResend) {
+            resendText.style.display = 'inline';
+            resendTimer.style.display = 'none';
+            resendText.textContent = `Wait ${formatTime(timeLeft)} to resend`;
+            resendButton.disabled = true;
+            resendButton.style.opacity = '0.5';
+            resendButton.style.cursor = 'not-allowed';
+        } else if (canResend || timeLeft <= 0) {
+            resendText.style.display = 'inline';
+            resendTimer.style.display = 'none';
+            resendText.textContent = 'Click here to resend';
+            resendButton.disabled = false;
+            resendButton.style.opacity = '1';
+            resendButton.style.cursor = 'pointer';
+        }
+    }
+    
+    function updateTimer() {
+        if (timeLeft > 0) {
+            timeLeft--;
+            
+            if (timeLeft === 0) {
+                clearInterval(timerInterval);
+                
+                if (otpInput) {
+                    otpInput.disabled = true;
+                    otpInput.placeholder = "OTP Expired - Please resend";
+                }
+                if (verifyButton) {
+                    verifyButton.disabled = true;
+                    verifyButton.style.opacity = "0.6";
+                    verifyButton.style.cursor = "not-allowed";
+                }
+                
+                canResend = true;
+                updateResendButton();
+                showMessage('OTP has expired. Please request a new one.', 'warning');
+            } else {
+                if (!canResend) {
+                    updateResendButton();
+                }
+            }
+        }
+    }
+    
+    function resetTimerAndInput() {
+        timeLeft = 300;
+        canResend = false;
+        
+        if (otpInput) {
+            otpInput.disabled = false;
+            otpInput.value = '';
+            otpInput.placeholder = "Enter 6-digit OTP";
+            otpInput.focus();
+        }
+        if (verifyButton) {
+            verifyButton.disabled = false;
+            verifyButton.style.opacity = "1";
+            verifyButton.style.cursor = "pointer";
+        }
+        
+        if (timerInterval) clearInterval(timerInterval);
+        
+        timerInterval = setInterval(updateTimer, 1000);
+        
+        const newEndTime = Math.floor(Date.now() / 1000) + 300;
+        localStorage.setItem('otp_end_time', newEndTime);
+        
+        updateResendButton();
+    }
+    
+    resendButton.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Check if can resend
+        if (!canResend && timeLeft > 0) {
+            showMessage(`Please wait ${formatTime(timeLeft)} for the current OTP to expire before requesting a new one.`, 'error');
+            return;
+        }
+        
+        if (isProcessing) {
+            return;
+        }
+        
+        isProcessing = true;
+        updateResendButton();
+        
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        fetch("{% url 'resend_otp' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({})
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            isProcessing = false;
+            
+            if (data.success) {
+                resetTimerAndInput();
+                
+                showMessage(data.message || "New OTP sent to your email!", 'success');
+            } else {
+                showMessage(data.error || "Failed to resend OTP", 'error');
+                updateResendButton();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            isProcessing = false;
+            showMessage("An error occurred. Please try again.", 'error');
+            updateResendButton();
+        });
+    });
+    
+    function startTimers() {
+        const storedEndTime = localStorage.getItem('otp_end_time');
+        const currentTime = Math.floor(Date.now() / 1000);
+        
+        if (storedEndTime && storedEndTime > currentTime) {
+            timeLeft = storedEndTime - currentTime;
+            
+            if (timeLeft <= 0) {
+                timeLeft = 0;
+                canResend = true;
+                if (otpInput) {
+                    otpInput.disabled = true;
+                    otpInput.placeholder = "OTP Expired - Please resend";
+                }
+                if (verifyButton) {
+                    verifyButton.disabled = true;
+                    verifyButton.style.opacity = "0.6";
+                    verifyButton.style.cursor = "not-allowed";
+                }
+            } else {
+                canResend = false;
+            }
+        } else {
+            const newEndTime = currentTime + 300;
+            localStorage.setItem('otp_end_time', newEndTime);
+            timeLeft = 300;
+            canResend = false;
+        }
+        
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(updateTimer, 1000);
+        updateTimer();
+        updateResendButton();
+    }
+    
+    if (otpInput) {
+        otpInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+            
+            if (this.value.length > 6) {
+                this.value = this.value.slice(0, 6);
+            }
+        });
+        
+        otpInput.focus();
+        
+        otpInput.addEventListener('input', function(e) {
+            if (this.value.length === 6 && timeLeft > 0 && !verifyButton.disabled) {
+                setTimeout(() => {
+                    document.getElementById('otpForm').submit();
+                }, 300);
+            }
+        });
+    }
+    
+    window.addEventListener('load', function() {
+        startTimers();
+        
+        const alerts = document.querySelectorAll('.alert-success');
+        if (alerts.length > 0) {
+            localStorage.removeItem('otp_end_time');
+        }
+    });
+    
+    const otpForm = document.getElementById('otpForm');
+    if (otpForm) {
+        otpForm.addEventListener('submit', function() {
+            setTimeout(() => {
+                localStorage.removeItem('otp_end_time');
+            }, 1000);
+        });
+    }
+</script>
+
+<style>
+    #verifyButton:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    
+    #otpInput:disabled {
+        background-color: #f5f5f5;
+        cursor: not-allowed;
+    }
+    
+    #resendButton {
+        font-family: inherit;
+        font-size: inherit;
+        transition: all 0.3s ease;
+    }
+    
+    #resendButton:hover:not(:disabled) {
+        color: #0d3b0f;
+        text-decoration: underline;
+    }
+    
+    #resendButton:disabled {
+        cursor: not-allowed;
+        color: #999;
+    }
+    
+    /* Message styling */
+    .alert {
+        padding: 10px 15px;
+        margin-top: 15px;
+        border-radius: 5px;
+        font-size: 14px;
+        animation: slideIn 0.3s ease;
+        transition: opacity 0.3s ease;
+    }
+    
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    .alert-error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    
+    .alert-warning {
+        background-color: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeeba;
+    }
+    
+    @keyframes slideIn {
+        from {
+            transform: translateY(-20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+</style>
+{% endblock %}
